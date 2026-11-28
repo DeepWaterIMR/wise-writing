@@ -150,8 +150,10 @@ small and keep it useful.
 
 ## House style for this repo
 
-- Markdown prose in `.md` files is hard-wrapped at ~95 columns. Prose in `.qmd` and `.Rmd`
-  files is **never** hard-wrapped.
+- Scope: these rules are for editing this repository. In this repository, Markdown prose in
+  `.md` files is hard-wrapped at ~95 columns; prose in `.qmd` and `.Rmd` files is **never**
+  hard-wrapped. Other packs set their own rule for their own files (wise-presentations never
+  hard-wraps), and documents written for users follow the user's or project's rule.
 - Skill bodies stay short — roughly 150 lines — so they fit a small context window. Depth goes
   in `references/*.md`, loaded on demand.
 - Every `SKILL.md` carries `name`, `description`, `metadata.version`, and `license`

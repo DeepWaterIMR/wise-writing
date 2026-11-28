@@ -50,11 +50,15 @@ which does have one.
 
    ```bash
    git clone https://github.com/DeepWaterIMR/wise-writing "<chosen-path>"
+   git -C "<chosen-path>" config --get core.hooksPath   # empty → enable the pack hook:
    git -C "<chosen-path>" config core.hooksPath .githooks
    ```
 
-   The second line enables the version-stamping hook, so a user who contributes back gets the
-   version bump for free. It is harmless for everyone else.
+   The last line enables the version-stamping hook, so a user who contributes back gets the
+   version bump for free. Run it only when the check prints nothing or `.githooks`: any other
+   value is the user's own hook setup (global or local), which must not be displaced. Then tell
+   the user the pack hook was not enabled, and why. In Fiskwise-managed mode, Fiskwise applies
+   the same rule.
 
    If `git` is not installed, run
    [`../academic-toolchain-setup/SKILL.md`](../academic-toolchain-setup/SKILL.md) first.
