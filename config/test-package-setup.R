@@ -4,7 +4,7 @@
 # No package installation or user-library mutation occurs.
 
 script_arg <- grep("^--file=", commandArgs(), value = TRUE)
-script <- normalizePath(sub("^--file=", "", script_arg[[1]]))
+script <- normalizePath(gsub("~+~", " ", sub("^--file=", "", script_arg[[1]]), fixed = TRUE))
 repo <- normalizePath(file.path(dirname(script), ".."))
 helper <- file.path(repo, "project-template", "R", "package_setup.R")
 source(helper)

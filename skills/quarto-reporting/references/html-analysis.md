@@ -11,7 +11,7 @@ For a portable analysis, start from settings like these and adjust them to the p
 ```yaml
 format:
   html:
-    self-contained: true
+    embed-resources: true
     toc: true
     toc-depth: 3
     number-sections: true
@@ -25,7 +25,7 @@ execute:
   freeze: false
 ```
 
-- Use `self-contained: true` when one offline file is more important than file size. For
+- Use `embed-resources: true` (formerly `self-contained`) when one offline file is more important than file size. For
   very large or widget-heavy analyses, keep an asset directory and deliver it with the
   HTML instead.
 - Use code folding when reproducibility matters but code should not interrupt reading.

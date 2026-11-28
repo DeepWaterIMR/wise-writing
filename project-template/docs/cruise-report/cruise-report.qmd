@@ -16,7 +16,7 @@ params:
   cruise_id: "{{PROJECT_SLUG}}"
 format:
   html:
-    self-contained: true
+    embed-resources: true
     toc: true
     toc-depth: 3
     fig-width: {{FIG_WIDTH_DOUBLE}}
@@ -45,7 +45,11 @@ format:
       - left=25mm
       - right=25mm
       - headsep=8mm
-    include-in-header: ../assets/imr-pdf-header.tex
+    include-in-header:
+      # Running header: the title (left) and the cruise (right). Write the cruise number
+      # here; escape LaTeX characters such as & and %.
+      - text: '\def\imrheadright{Cruise {{PROJECT_SLUG}}}'
+      - ../assets/imr-pdf-header.tex
     include-after-body: ../assets/imr-pdf-lastpage.tex
 execute:
   echo: false
@@ -143,7 +147,7 @@ went wrong. Almost every value here is inline R.
 
 This report was produced in `r R.version.string` [@rcoreteam], compiled with Quarto [@quarto] and rendered by knitr [@knitr]. Raw records and instrument files are read from the research vessel's servers by `R/1_data.R`; the report itself is rendered from structured local snapshots and can be reproduced without a server connection.
 
-This document and the associated analyses were created with researcher-supervised generative AI (<!-- MODEL -->). The authors designed the survey, specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
+This document and the associated analyses were created with researcher-supervised generative AI ([EXACT MODEL NAMES AND ROLES, CONFIRMED BY THE RESEARCHER]). The authors designed the survey, specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
 
 # Results
 

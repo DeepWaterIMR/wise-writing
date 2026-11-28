@@ -118,12 +118,15 @@
 #' @param output Path to write to. Defaults to `input`, editing in place.
 #' @param figures Unwrap figure floats? Defaults to TRUE.
 #' @param tables Unwrap table floats? Defaults to TRUE.
+#' @param figure_prefixes Caption prefixes that mark a figure float, for each document
+#'   language (`crossref: fig-prefix`). Defaults to English and Norwegian.
 #' @return The output path, invisibly.
 #' @examples
 #' \dontrun{
 #' unwrap_float_tables("docs/manuscript/manuscript.docx")
 #' }
-unwrap_float_tables <- function(input, output = input, figures = TRUE, tables = TRUE) {
+unwrap_float_tables <- function(input, output = input, figures = TRUE, tables = TRUE,
+                                figure_prefixes = c("Figure", "Figur")) {
   for (p in c("xml2", "zip")) {
     if (!requireNamespace(p, quietly = TRUE)) {
       stop("Package '", p, "' is required. Run ensure_packages(\"", p, "\").", call. = FALSE)
@@ -147,7 +150,8 @@ unwrap_float_tables <- function(input, output = input, figures = TRUE, tables = 
       h$doc,
       paste0(
         "//w:body/w:tbl[count(w:tr) = 1 and count(w:tr[1]/w:tc) = 1 and .//w:drawing",
-        " and .//w:t[starts-with(normalize-space(.), 'Figure')]]"
+        " and .//w:t[", paste0("starts-with(normalize-space(.), '", figure_prefixes, "')",
+                              collapse = " or "), "]]"
       ),
       ns = h$ns
     )

@@ -12,7 +12,7 @@ bibliography: {{BIBLIOGRAPHY}}
 csl: {{CSL}}
 format:
   html:
-    self-contained: true
+    embed-resources: true
     toc: true
     toc-title: "{{PROJECT_TITLE}}"
     toc-depth: 3
@@ -124,7 +124,7 @@ Cite every package that influenced the results, from toBibtex(citation("pkg")). 
 disclosure — name the model you are, and ADD to an existing list rather than replacing it.
 -->
 
-This document and the associated analyses were created with researcher-supervised generative AI (<!-- EXACT MODEL NAMES -->). The document was compiled using Quarto `r quarto::quarto_version()` [@quarto] and rendered by knitr `r packageVersion("knitr")` [@knitr]. The authors designed the study, specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
+This document and the associated analyses were created with researcher-supervised generative AI ([EXACT MODEL NAMES AND ROLES, CONFIRMED BY THE RESEARCHER]). The document was compiled using Quarto `r quarto::quarto_version()` [@quarto] and rendered by knitr `r packageVersion("knitr")` [@knitr]. The authors designed the study, specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
 
 # References {.unnumbered}
 

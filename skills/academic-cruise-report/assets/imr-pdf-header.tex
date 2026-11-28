@@ -34,13 +34,19 @@
 
 \captionsetup{font=small, labelfont={bf,color=imrblue}, labelsep=period}
 
-% Running header on every page except the cover.
+% Running header on every page except the cover: the document title on the left and the
+% cruise on the right. The report sets them in its YAML (cruise-report.qmd, pdf:
+% include-in-header) with \def, which works whether that comes before or after this file.
+\makeatletter
+\providecommand{\imrheadleft}{\@title}
+\makeatother
+\providecommand{\imrheadright}{}
 \pagestyle{fancy}
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{imrteal}\leaders\hrule height \headrulewidth\hfill}}
-\fancyhead[L]{\small\color{imrgrey}Deep Pelagic Survey 2026}
-\fancyhead[R]{\small\color{imrgrey}Cruise 2026001011}
+\fancyhead[L]{\small\color{imrgrey}\imrheadleft}
+\fancyhead[R]{\small\color{imrgrey}\imrheadright}
 \fancyfoot[C]{\small\color{imrgrey}\thepage}
 
 % Cover page, following the layout of nettrapport_template.docx: the logo and

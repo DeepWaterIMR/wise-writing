@@ -135,9 +135,15 @@ docx_tidy <- function(path, fit_columns = TRUE, max_chars = 30, min_word_chars =
   ## Re-zip with [Content_Types].xml first, as in Word's own files
   files <- list.files(tmp_dir, recursive = TRUE, all.files = TRUE)
   files <- c("[Content_Types].xml", setdiff(files, "[Content_Types].xml"))
+  # Build the new archive beside the original and replace it only once it is written, so a
+  # failed zip never leaves the user without their document.
   out_file <- normalizePath(path, mustWork = TRUE)
-  unlink(out_file)
-  zip::zip(out_file, files = files, root = tmp_dir)
+  tmp_zip <- paste0(out_file, ".tmp")
+  zip::zip(tmp_zip, files = files, root = tmp_dir)
+  if (!file.rename(tmp_zip, out_file)) {
+    file.copy(tmp_zip, out_file, overwrite = TRUE)
+    unlink(tmp_zip)
+  }
 
   invisible(length(layout_tables))
 }

@@ -72,7 +72,8 @@ list_values <- function(x, conjunction = "and", quote = FALSE) {
 #' @param sentence_start Capitalise the first letter? Set TRUE when the value opens a
 #'   sentence, which also forces a word rather than a numeral at any magnitude.
 #' @param cap_below Values below this are written as words. Defaults to 11.
-#' @return A character vector.
+#' @return A character vector. Values that are not whole numbers are returned as numerals
+#'   with their decimals, never rounded.
 #' @examples
 #' spell_number(8)                          # "eight"
 #' spell_number(66, sentence_start = TRUE)  # "Sixty-six"
@@ -100,7 +101,9 @@ spell_number <- function(x, sentence_start = FALSE, cap_below = 11) {
       }
       return(paste0(toupper(substring(word, 1, 1)), substring(word, 2)))
     }
-    if (!is.na(word) && n < cap_below) word else fmt(n)
+    if (!is.na(word) && n < cap_below) return(word)
+    # fmt() rounds to whole numbers, which would print 2.5 as "2".
+    if (!is.na(n) && n != round(n)) format(n, big.mark = " ", scientific = FALSE, trim = TRUE) else fmt(n)
   }, character(1))
 
   out

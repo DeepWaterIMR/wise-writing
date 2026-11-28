@@ -22,11 +22,11 @@ affiliations:
 date: today
 published-title: "Version"
 lang: en-US
-bibliography: assets/references.bib
-csl: assets/ices_jms.csl
+bibliography: ../assets/references.bib # relative to the .qmd in docs/<document>/
+csl: ../assets/ices_jms.csl
 format:
   html:
-    self-contained: true
+    embed-resources: true
     toc: true
     fig-width: 6.69
     fig-height: 5

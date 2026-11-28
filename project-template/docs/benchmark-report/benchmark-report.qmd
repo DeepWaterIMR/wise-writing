@@ -10,7 +10,7 @@ params:
   assessment_year: {{PROJECT_YEAR}}   # First assessment year the new settings apply to
 format:
   html:
-    self-contained: true
+    embed-resources: true
     toc: true
     toc-depth: 3
     fig-width: {{FIG_WIDTH_DOUBLE}}
@@ -133,7 +133,7 @@ assessment. State whether it is relative or absolute and what effort denominator
 
 ```{r}
 #| label: fig-index
-#| fig-cap: "Figure X.1. Survey index with 95% confidence intervals, and the index it replaces."
+#| fig-cap: "Survey index with 95% confidence intervals, and the index it replaces."
 #| eval: false
 ```
 
@@ -181,7 +181,7 @@ published checklist that the chapter is expected to work through explicitly.
 
 The model runs were carried out in `r R.version.string` [@rcoreteam]. The report was compiled with Quarto [@quarto] and rendered by knitr [@knitr], and is reproducible from the model output and the input data.
 
-This chapter and the associated analyses were created with researcher-supervised generative AI (<!-- MODEL -->). The authors specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
+This chapter and the associated analyses were created with researcher-supervised generative AI ([EXACT MODEL NAMES AND ROLES, CONFIRMED BY THE RESEARCHER]). The authors specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
 
 ## References
 
@@ -206,8 +206,8 @@ in the caption text.
 
 ```{r}
 #| label: fig-model-comparison
-#| fig-cap: "Figure X.2. Spawning-stock biomass estimated by each candidate model, with 95% confidence intervals."
-#| fig-width: 8
+#| fig-cap: "Spawning-stock biomass estimated by each candidate model, with 95% confidence intervals."
+#| fig-width: {{FIG_WIDTH_DOUBLE}}
 #| fig-height: 4
 #| eval: false
 ```

@@ -200,7 +200,7 @@ See the academic-advice-sheet skill for the house style and the page-fitting hel
 
 The assessment was run in `r R.version.string` [@rcoreteam]. This sheet was compiled with Quarto [@quarto] and rendered by knitr [@knitr], and is reproducible from the assessment output.
 
-This document and the associated analyses were created with researcher-supervised generative AI (<!-- MODEL -->). The authors specified and checked the assessment, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
+This document and the associated analyses were created with researcher-supervised generative AI ([EXACT MODEL NAMES AND ROLES, CONFIRMED BY THE RESEARCHER]). The authors specified and checked the assessment, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
 
 # History of the advice, catch, and management
 

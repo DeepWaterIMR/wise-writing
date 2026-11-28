@@ -13,10 +13,17 @@
 problems <- character()
 note <- function(...) problems <<- c(problems, paste0(...))
 
-repo <- normalizePath(file.path(dirname(sub("^--file=", "",
-  grep("^--file=", commandArgs(), value = TRUE)[1] %||% "config/x")), ".."), mustWork = FALSE)
+`%||%` <- function(a, b) if (is.null(a)) b else a # base R has it only from 4.4
+
+# Rscript passes the script as --file=, with spaces encoded as "~+~".
+script_arg <- grep("^--file=", commandArgs(), value = TRUE)
+script_arg <- if (length(script_arg)) {
+  gsub("~+~", " ", sub("^--file=", "", script_arg[[1]]), fixed = TRUE)
+} else {
+  "config/x"
+}
+repo <- normalizePath(file.path(dirname(script_arg), ".."), mustWork = FALSE)
 if (!dir.exists(file.path(repo, "skills"))) repo <- normalizePath(getwd())
-`%||%` <- function(a, b) if (is.null(a)) b else a
 
 if (!requireNamespace("yaml", quietly = TRUE)) {
   stop("The 'yaml' package is required: install.packages('yaml')", call. = FALSE)

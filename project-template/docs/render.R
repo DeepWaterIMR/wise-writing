@@ -59,7 +59,9 @@ find_project_root <- function() {
   # Rscript docs/render.R
   file_argument <- grep("^--file=", commandArgs(), value = TRUE)
   if (length(file_argument)) {
-    candidates <- c(candidates, list(folder_of(sub("^--file=", "", file_argument[[1]]))))
+    # Rscript encodes spaces in the script path as "~+~".
+    script_path <- gsub("~+~", " ", sub("^--file=", "", file_argument[[1]]), fixed = TRUE)
+    candidates <- c(candidates, list(folder_of(script_path)))
   }
 
   # The file open in the editor, for running lines by hand rather than sourcing.
@@ -132,7 +134,11 @@ render_documents <- function(documents = NULL, formats = NULL) {
   if (!length(qmds)) stop("No .qmd files found under docs/.", call. = FALSE)
 
   if (!is.null(documents)) {
-    keep <- vapply(qmds, function(f) any(grepl(paste(documents, collapse = "|"), f)), logical(1))
+    # Match the names literally against the path below docs/, so that neither the project's
+    # own path nor regex characters in a name decide which documents render.
+    relative <- substring(qmds, nchar(file.path(root, "docs")) + 2)
+    keep <- vapply(relative, function(f) any(vapply(documents, grepl, logical(1), x = f, fixed = TRUE)),
+                   logical(1))
     qmds <- qmds[keep]
     if (!length(qmds)) {
       stop("No document matched: ", paste(documents, collapse = ", "), call. = FALSE)
@@ -171,7 +177,8 @@ render_documents <- function(documents = NULL, formats = NULL) {
 
   if (length(outputs)) {
     message("\nDone. Written to ", root, ":\n  ",
-            paste(sub(paste0("^", root, "/"), "", outputs), collapse = "\n  "))
+            paste(ifelse(startsWith(outputs, paste0(root, "/")),
+                         substring(outputs, nchar(root) + 2), outputs), collapse = "\n  "))
   }
   invisible(outputs)
 }

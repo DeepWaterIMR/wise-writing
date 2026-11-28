@@ -17,7 +17,7 @@ bibliography: {{BIBLIOGRAPHY}}
 csl: {{CSL}}
 format:
   html:
-    self-contained: true
+    embed-resources: true
     toc: true
     fig-width: {{FIG_WIDTH_DOUBLE}}
     fig-height: 5
@@ -114,7 +114,7 @@ already listed, ADD yours rather than replacing it. See the ai-disclosure refere
 academic-style skill.
 -->
 
-This document and the associated analyses were created with researcher-supervised generative AI (<!-- MODEL -->). The authors designed the study, specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
+This document and the associated analyses were created with researcher-supervised generative AI ([EXACT MODEL NAMES AND ROLES, CONFIRMED BY THE RESEARCHER]). The authors designed the study, specified and checked the analyses, and reviewed, edited, and approved all AI-assisted content, for which they take full responsibility.
 
 # Results
 
