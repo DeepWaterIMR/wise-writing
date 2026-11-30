@@ -86,13 +86,38 @@ find_project_root <- function() {
   )
 }
 
+#' Path Quarto writes a document's output to
+#'
+#' Quarto takes `output-file` from the format's options, else from the top level, and adds
+#' the format's extension when the name has none. Without either, the output is named after
+#' the .qmd.
+#'
+#' @param qmd Path to the .qmd file.
+#' @param format Output format, for example "docx".
+#' @return The expected output path, next to the .qmd.
+output_path <- function(qmd, format) {
+  front <- read_front_matter(qmd)
+  options <- front$format[[format]]
+  name <- if (is.list(options)) options[["output-file"]] else NULL
+  name <- name %||% front[["output-file"]]
+  if (is.null(name) || !nzchar(name)) return(sub("[.]qmd$", paste0(".", format), qmd))
+  if (!nzchar(tools::file_ext(name))) name <- paste0(name, ".", format)
+  file.path(dirname(qmd), name)
+}
+
+#' Was a file written by the render that started at `started`?
+#' @keywords internal
+.written_since <- function(path, started) {
+  file.exists(path) & file.info(path)$mtime >= started & file.size(path) > 0
+}
+
 # --- Render one document in one format -----------------------------------------------------
 # Quarto deletes its intermediate _files folder after each render. On a network share or a
 # synced folder that delete can fail even though the document itself was written correctly,
 # which would otherwise abort the whole build. The render is therefore judged by whether it
 # produced an up-to-date output file, and the leftover folder is removed here instead.
 render_one <- function(qmd, format) {
-  output <- sub("[.]qmd$", paste0(".", format), qmd)
+  output <- output_path(qmd, format)
   started <- Sys.time()
 
   failure <- tryCatch(
@@ -103,9 +128,17 @@ render_one <- function(qmd, format) {
     error = function(e) e
   )
 
-  wrote_output <- file.exists(output) &&
-    file.info(output)$mtime >= started &&
-    file.size(output) > 0
+  # If the YAML said something Quarto reads differently, take the file it did write: the
+  # newest file with the format's extension in the document's folder from this render.
+  if (!isTRUE(.written_since(output, started))) {
+    candidates <- list.files(dirname(qmd), pattern = paste0("[.]", format, "$"),
+                             full.names = TRUE)
+    candidates <- candidates[.written_since(candidates, started)]
+    if (length(candidates)) {
+      output <- candidates[which.max(file.info(candidates)$mtime)]
+    }
+  }
+  wrote_output <- isTRUE(.written_since(output, started))
 
   if (!is.null(failure) && !wrote_output) {
     stop("Rendering ", format, " failed:\n", conditionMessage(failure), call. = FALSE)

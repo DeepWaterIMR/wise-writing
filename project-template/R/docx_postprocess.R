@@ -15,6 +15,8 @@
 #   runs.
 # - `unwrap_hyperlinks()` and `unnumber_headings()` are optional fixes for print or
 #   submission copies.
+# - `update_fields_on_open()` is optional: Word then refreshes fields such as the table of
+#   contents when the file is opened.
 #
 # One implementation, two copies: wise-writing's project-template/R/docx_postprocess.R is the
 # source, and skills/quarto-reporting/scripts/docx_postprocess.R must stay byte-identical
@@ -364,6 +366,44 @@ unnumber_headings <- function(input, output = input, headings = c("Summary", "Re
   }
   .docx_write(h, output)
   message("Unnumbered ", n, " heading", if (n == 1L) "" else "s", " in ", basename(output))
+  invisible(output)
+}
+
+#' Ask Word to update fields when the document is opened
+#'
+#' Sets `w:updateFields` in word/settings.xml, so Word refreshes the table of contents, page
+#' references and other fields on opening. Word asks the reader to confirm the update, and
+#' LibreOffice ignores the setting.
+#'
+#' @inheritParams unwrap_float_tables
+#' @return The output path, invisibly.
+update_fields_on_open <- function(input, output = input) {
+  h <- .docx_open(input)
+  settings_path <- file.path(h$dir, "word", "settings.xml")
+  if (!file.exists(settings_path)) {
+    unlink(h$dir, recursive = TRUE, force = TRUE)
+    stop("No word/settings.xml in ", input, call. = FALSE)
+  }
+  settings <- xml2::read_xml(settings_path)
+  ns <- xml2::xml_ns(settings)
+  xml2::xml_remove(xml2::xml_find_all(settings, "w:updateFields", ns))
+  # Word rejects settings out of schema order: updateFields comes before these elements.
+  later <- c("hdrShapeDefaults", "footnotePr", "endnotePr", "compat", "docVars", "rsids",
+             "mathPr", "attachedSchema", "themeFontLang", "clrSchemeMapping",
+             "doNotIncludeSubdocsInStats", "doNotAutoCompressPictures", "forceUpgrade",
+             "captions", "readModeInkLockDown", "smartTagType", "schemaLibrary",
+             "shapeDefaults", "doNotEmbedSmartTags", "decimalSymbol", "listSeparator")
+  children <- xml2::xml_children(settings)
+  first_later <- which(xml2::xml_name(children) %in% later)[1]
+  if (is.na(first_later)) {
+    xml2::xml_add_child(settings, "w:updateFields", "w:val" = "true")
+  } else {
+    xml2::xml_add_sibling(children[[first_later]], "w:updateFields", "w:val" = "true",
+                          .where = "before")
+  }
+  xml2::write_xml(settings, settings_path)
+  .docx_write(h, output)
+  message("Word will update fields when ", basename(output), " is opened")
   invisible(output)
 }
 
