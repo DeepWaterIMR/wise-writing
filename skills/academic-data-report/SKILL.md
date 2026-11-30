@@ -1,6 +1,6 @@
 ---
 name: academic-data-report
-description: Write an internal data report — a fully reproducible HTML analysis document where every analysis chunk is visible but collapsed, used to derive parameters or prepare data for an assessment, a model, or a manuscript. Use when the user wants to document an analysis internally rather than publish it.
+description: Write an internal, fully reproducible HTML data report with collapsed analysis code, to derive parameters or prepare data for an assessment, model or paper. Use to document an analysis internally rather than publish it.
 metadata:
   version: "0.1.3"
 license: MIT

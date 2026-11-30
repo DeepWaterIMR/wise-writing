@@ -1,6 +1,6 @@
 ---
 name: academic-cruise-report
-description: Write a cruise or survey report — a metadata report describing how data were collected, the survey design, gear, sampling, and an overview of what was caught, with Word output for the institute web-report system, plus PDF and an HTML working version. Use after a survey, when the user wants to document a cruise rather than analyse its data.
+description: Write a cruise or survey report, a metadata report on how the data were collected (design, gear, sampling, catch overview), in Word, PDF and HTML. Use after a survey; to analyse its data use academic-data-report.
 metadata:
   version: "0.1.0"
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: academic-toolchain-setup
-description: Detect and install the tools an academic writing project needs — Git, R, Quarto, a LaTeX distribution, and the compiler toolchain (Rtools on Windows, Xcode command line tools on macOS). Use when a render or a git command fails because something is not installed, when the user says "install Git" or "install Quarto", or before scaffolding a project on a fresh machine.
+description: Detect and install the writing toolchain (Git, R, Quarto, LaTeX, Rtools or Xcode tools). Use when a render or git command fails for a missing tool, when the user says "install Quarto", or before scaffolding on a new machine.
 metadata:
   version: "0.1.0"
 license: MIT

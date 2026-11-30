@@ -1,10 +1,6 @@
 ---
 name: quarto-reporting
-description: >-
-  Build or revise reproducible Quarto analyses and reports in HTML, Word, or PDF,
-  including executable narrative, local data snapshots, Word reference documents, and
-  rendered-output QA. Use for .qmd analyses, technical reports, or multi-format Quarto
-  deliverables; not for a standalone R script with no document output.
+description: Build or revise reproducible Quarto analyses and technical reports in HTML, Word or PDF, with data snapshots, Word reference documents and output QA. Use for generic .qmd deliverables; for manuscripts and IMR/ICES reports use the academic-* skills.
 metadata:
   version: "0.1.1"
 license: MIT

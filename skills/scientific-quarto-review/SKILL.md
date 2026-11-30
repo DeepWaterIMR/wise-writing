@@ -1,6 +1,6 @@
 ---
 name: scientific-quarto-review
-description: Review or revise a scientific Quarto (.qmd) or R Markdown (.Rmd) analysis while preserving executable syntax, scientific meaning, uncertainty, units, citations, and cross-references. Use for co-author edits, analysis audits, and pre-render review of a scientific document.
+description: Review or revise a scientific .qmd or .Rmd analysis while preserving executable syntax, meaning, uncertainty, units, citations and cross-references. Use for co-author edits, analysis audits and pre-render review.
 metadata:
   version: "0.2.0"
 license: MIT

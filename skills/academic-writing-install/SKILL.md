@@ -1,6 +1,6 @@
 ---
 name: academic-writing-install
-description: Install or set up wise-writing on this machine. Use when the user says "install wise-writing", "install https://github.com/DeepWaterIMR/wise-writing", "set up wise-writing", or first asks to write an academic document and the pack is not installed. Clones the repo, installs the skills globally for every agent on the machine, and verifies the toolchain.
+description: Install or set up wise-writing ("install wise-writing", "install https://github.com/DeepWaterIMR/wise-writing"), or when an academic document is requested and the pack is missing. Clones it, registers its skills and checks the toolchain.
 metadata:
   version: "0.2.0"
 license: MIT

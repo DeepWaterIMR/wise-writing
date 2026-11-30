@@ -1,6 +1,6 @@
 ---
 name: academic-style
-description: Write, revise, or correct academic and scientific prose in ecology and fisheries science — accountability and AI-disclosure rules, tense, epistemic calibration, numbers, units, species names, and figure and table wording. Use whenever writing or editing a manuscript, report, advice sheet, abstract, or any scientific text, in any editor including MS Word; also use to pull non-academic AI writing back into scientific register.
+description: "Write, revise or correct scientific prose in ecology and fisheries: accountability and AI disclosure, tense, calibrated claims, numbers, units, species names, figure and table wording. Use for any scientific text, in any editor."
 metadata:
   version: "0.1.2"
 license: MIT

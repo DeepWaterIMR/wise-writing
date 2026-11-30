@@ -1,6 +1,6 @@
 ---
 name: academic-advice-sheet
-description: Write a fishing-opportunities advice sheet for ICES or the Institute of Marine Research — the short standardised public document carrying catch advice to managers, with the fixed section order, catch scenarios, reference points, and advice history, in the IMR or ICES Word template. Use when the user needs to produce or update catch advice.
+description: Write or update an ICES or IMR fishing-opportunities advice sheet with the fixed sections, catch scenarios, reference points and advice history in the Word template. Use when catch advice is due; for a SPiCT assessment use spict-advice-sheet.
 metadata:
   version: "0.2.0"
 license: MIT

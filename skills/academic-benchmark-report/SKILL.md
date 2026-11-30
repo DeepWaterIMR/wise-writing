@@ -1,6 +1,6 @@
 ---
 name: academic-benchmark-report
-description: Write a benchmark report chapter — the full revision of a stock assessment method carried out at an ICES, AFWG, JRN-AFWG, or internal IMR benchmark workshop, covering data revision, candidate models and why each was accepted or rejected, reference points, forecast settings, and the reviewer's report. Use when the user is preparing for or writing up a benchmark.
+description: "Write a benchmark report chapter: data revision, candidate models and why each was kept or rejected, reference points, forecast settings and the review. Use when preparing for or writing up a benchmark."
 metadata:
   version: "0.2.0"
 license: MIT

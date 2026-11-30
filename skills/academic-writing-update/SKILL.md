@@ -1,6 +1,6 @@
 ---
 name: academic-writing-update
-description: Update wise-writing to the latest version — git pull the repository and re-sync its skills into the machine's global skills folders. Use when the user says "update wise-writing", "pull the latest wise-writing", or asks for newer writing skills or document templates.
+description: Update wise-writing with git pull and re-sync its skills. Use when the user says "update wise-writing" or asks for newer writing skills or document templates.
 metadata:
   version: "0.2.0"
 license: MIT

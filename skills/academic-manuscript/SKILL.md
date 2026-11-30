@@ -1,6 +1,6 @@
 ---
 name: academic-manuscript
-description: Start, structure, and write a scientific manuscript for journal submission in ecology or fisheries science — IMRaD structure, author and affiliation YAML, HTML preview with Word and PDF submission formats, supplementary material, and the technical statements journals require. Use when the user wants to write, draft, restructure, or submit a paper.
+description: Start, structure, write or submit a journal manuscript in ecology or fisheries science (IMRaD, authors and affiliations, Word/PDF submission formats, supplements, required statements). Use for any paper draft.
 metadata:
   version: "0.1.0"
 license: MIT

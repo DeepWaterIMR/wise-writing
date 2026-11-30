@@ -1,6 +1,6 @@
 ---
 name: academic-conventions
-description: Technical conventions for reproducible academic documents written in Quarto with R — project structure, YAML headers, BibTeX and CSL, ICES figure widths, inline R instead of hard-coded numbers, code-folded appendices, package loading, local Git, and rendering to HTML, Word, and PDF. Use whenever creating, editing, or rendering a .qmd document or setting up a writing project.
+description: "Technical conventions for reproducible Quarto/R documents: project layout, YAML, BibTeX and CSL, ICES figure widths, inline R, appendices, Git and rendering. Use whenever creating, editing or rendering a .qmd or setting up a writing project."
 metadata:
   version: "0.2.0"
 license: MIT

@@ -1,6 +1,6 @@
 ---
 name: academic-assessment-report
-description: Write a stock assessment report chapter for ICES, AFWG, JRN-AFWG, or an internal IMR assessment — status of the fisheries, data used, model settings and diagnostics, results, reference points, and management advice, in the working group's Word template. Use when the user is writing up an annual assessment.
+description: Write a stock assessment report chapter (ICES, AFWG, JRN-AFWG or IMR) covering fisheries, data, model, diagnostics, reference points and advice in the group's Word template. Use for an annual assessment write-up; for SPiCT use spict-assessment-report.
 metadata:
   version: "0.2.1"
 license: MIT
