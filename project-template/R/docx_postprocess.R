@@ -1,18 +1,39 @@
 # docx_postprocess.R — clean up the Word files Quarto produces.
 #
-# Quarto wraps every cross-referenced figure and table in a one-cell table. Word accepts the
-# nesting, but the figure then shows a dashed table outline and a table move handle, and
-# LibreOffice may linearise the inner cells. `unwrap_float_tables()` moves the wrapper's
-# contents into the document body and removes the wrapper, keeping the caption and its
-# cross-reference bookmark.
+# Quarto wraps every cross-referenced figure and table in a borderless one-cell layout table.
+# Word draws its gridlines dashed and shows a table move handle, and LibreOffice may linearise
+# the inner cells. A Lua filter cannot remove the wrapper, even at `post-quarto`, because the
+# Word writer creates it after the filters run. The functions here therefore edit
+# word/document.xml directly: a .docx is a zip archive, so the file is unzipped, the XML is
+# edited with xml2, and the archive is rebuilt.
 #
-# The functions here edit word/document.xml directly: a .docx is a zip archive, so the file
-# is unzipped, the XML is edited with xml2, and the archive is rebuilt.
+# - `unwrap_float_tables()` moves each wrapper's content into the document body and deletes
+#   the wrapper. Captions, bookmarks and cross-references are kept.
+# - `fit_table_columns()` sets data-table column widths from the cell text, fitted to the
+#   text width of the table's section.
+# - `docx_tidy()` does both in one pass; it is what `Rscript docx_postprocess.R <file.docx>`
+#   runs.
+# - `unwrap_hyperlinks()` and `unnumber_headings()` are optional fixes for print or
+#   submission copies.
+#
+# One implementation, two copies: wise-writing's project-template/R/docx_postprocess.R is the
+# source, and skills/quarto-reporting/scripts/docx_postprocess.R must stay byte-identical
+# (config/validate-skills.R checks this).
 #
 # Requires: xml2, zip. Both are optional packages — call ensure_packages("xml2", "zip")
-# before sourcing this file, or let the functions install them on first use.
+# before sourcing this file in a scaffolded project.
 
-.docx_ns <- function(doc) xml2::xml_ns(doc)
+#' Check that the packages needed to edit a .docx are installed
+#'
+#' @keywords internal
+.docx_require <- function() {
+  for (p in c("xml2", "zip")) {
+    if (!requireNamespace(p, quietly = TRUE)) {
+      stop("Package '", p, "' is required. Run ensure_packages(\"", p, "\").", call. = FALSE)
+    }
+  }
+  invisible(TRUE)
+}
 
 #' Open a .docx for editing
 #'
@@ -21,55 +42,51 @@
 #'   and the path to word/document.xml.
 #' @keywords internal
 .docx_open <- function(path) {
+  .docx_require()
   if (!file.exists(path)) stop("No such file: ", path, call. = FALSE)
-  dir <- file.path(tempdir(), paste0("docx-", basename(tools::file_path_sans_ext(path))))
-  unlink(dir, recursive = TRUE, force = TRUE)
+  dir <- tempfile("docx-")
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
   zip::unzip(path, exdir = dir)
 
   xml_path <- file.path(dir, "word", "document.xml")
   if (!file.exists(xml_path)) {
+    unlink(dir, recursive = TRUE, force = TRUE)
     stop("Not a Word document, or the archive is damaged: ", path, call. = FALSE)
   }
   doc <- xml2::read_xml(xml_path)
-  list(dir = dir, doc = doc, ns = .docx_ns(doc), xml_path = xml_path)
+  list(dir = dir, doc = doc, ns = xml2::xml_ns(doc), xml_path = xml_path)
 }
 
 #' Write an edited .docx back out
 #'
-#' Rezips in "mirror" mode so the archive keeps the layout Word expects, then replaces the
-#' original only once the new file has been written and re-read successfully.
+#' Rebuilds the archive with `[Content_Types].xml` first, as in Word's own files, beside the
+#' destination, and replaces the destination only once the new archive has been written and
+#' re-read successfully, so a failure never leaves the user without their document.
 #'
 #' @param handle The list returned by `.docx_open()`.
 #' @param path Destination path.
 #' @keywords internal
 .docx_write <- function(handle, path) {
+  on.exit(unlink(handle$dir, recursive = TRUE, force = TRUE), add = TRUE)
   xml2::write_xml(handle$doc, handle$xml_path)
 
-  # zipr() takes paths relative to the working directory, so the archive is built from
-  # inside the extraction folder. The destination must be resolved to an absolute path
-  # BEFORE that, or it lands inside the extraction folder instead.
-  # normalizePath() leaves a non-existent path alone, so the absolute form is built from
-  # the directory, which does exist.
-  .absolute <- function(p) {
-    file.path(normalizePath(dirname(p), winslash = "/", mustWork = TRUE), basename(p))
-  }
-  path <- .absolute(path)
+  # The destination may not exist yet, and normalizePath() leaves a non-existent path
+  # relative, so the absolute form is built from the directory, which does exist.
+  path <- file.path(normalizePath(dirname(path), winslash = "/", mustWork = TRUE),
+                    basename(path))
   tmp <- paste0(path, ".tmp")
   files <- list.files(handle$dir, all.files = TRUE, recursive = TRUE, no.. = TRUE)
-  previous_wd <- setwd(handle$dir)
-  on.exit(setwd(previous_wd), add = TRUE)
-  zip::zipr(zipfile = tmp, files = files, mode = "mirror")
-  setwd(previous_wd)
+  files <- c("[Content_Types].xml", setdiff(files, "[Content_Types].xml"))
+  zip::zip(tmp, files = files, root = handle$dir)
 
   # A .docx that will not open gives no useful error, so confirm the archive re-reads
   # before the original is replaced.
+  check_dir <- tempfile("docx-verify-")
+  on.exit(unlink(check_dir, recursive = TRUE, force = TRUE), add = TRUE)
   check <- tryCatch(
     {
-      d <- file.path(tempdir(), "docx-verify")
-      unlink(d, recursive = TRUE, force = TRUE)
-      zip::unzip(tmp, files = "word/document.xml", exdir = d)
-      xml2::read_xml(file.path(d, "word", "document.xml"))
+      zip::unzip(tmp, files = "word/document.xml", exdir = check_dir)
+      xml2::read_xml(file.path(check_dir, "word", "document.xml"))
       TRUE
     },
     error = function(e) FALSE
@@ -97,14 +114,125 @@
 .unwrap <- function(wrapper, ns) {
   cell <- xml2::xml_find_first(wrapper, "./w:tr[1]/w:tc[1]", ns = ns)
   if (inherits(cell, "xml_missing")) return(invisible(FALSE))
-  children <- xml2::xml_children(cell)
   # tcPr is the cell's own formatting and has no meaning outside a table.
-  children <- children[xml2::xml_name(children) != "tcPr"]
+  children <- xml2::xml_find_all(cell, "*[not(self::w:tcPr)]", ns = ns)
   for (child in children) {
     xml2::xml_add_sibling(wrapper, child, .where = "before", .copy = TRUE)
   }
   xml2::xml_remove(wrapper)
   invisible(TRUE)
+}
+
+#' Unwrap the float tables of an open document
+#'
+#' A float wrapper is an outermost one-row, one-cell table. It holds a nested table for a
+#' table float and a drawing for a figure float. The rule is structural, so it works for any
+#' document language; `figure_prefixes` optionally also requires the caption text.
+#'
+#' @param h The list returned by `.docx_open()`.
+#' @inheritParams unwrap_float_tables
+#' @return A named integer vector with the numbers of table and figure floats unwrapped.
+#' @keywords internal
+.unwrap_floats <- function(h, figures = TRUE, tables = TRUE, figure_prefixes = NULL) {
+  one_cell <- paste0("//w:tbl[not(ancestor::w:tbl)][count(w:tblGrid/w:gridCol) <= 1]",
+                     "[count(w:tr) = 1][count(w:tr/w:tc) = 1]")
+  n <- c(tables = 0L, figures = 0L)
+
+  if (isTRUE(tables)) {
+    wrappers <- xml2::xml_find_all(h$doc, paste0(one_cell, "[.//w:tbl]"), ns = h$ns)
+    for (w in wrappers) if (isTRUE(.unwrap(w, h$ns))) n[["tables"]] <- n[["tables"]] + 1L
+  }
+
+  if (isTRUE(figures)) {
+    caption <- if (length(figure_prefixes)) {
+      paste0("[.//w:t[", paste0("starts-with(normalize-space(.), '", figure_prefixes, "')",
+                                collapse = " or "), "]]")
+    } else {
+      ""
+    }
+    wrappers <- xml2::xml_find_all(
+      h$doc, paste0(one_cell, "[.//w:drawing][not(.//w:tbl)]", caption), ns = h$ns
+    )
+    for (w in wrappers) if (isTRUE(.unwrap(w, h$ns))) n[["figures"]] <- n[["figures"]] + 1L
+  }
+  n
+}
+
+#' Set data-table column widths of an open document from the cell text
+#'
+#' @param h The list returned by `.docx_open()`.
+#' @inheritParams fit_table_columns
+#' @return The number of tables resized.
+#' @keywords internal
+.fit_columns <- function(h, max_chars = 30, min_word_chars = 12, char_twips = 115,
+                         pad_twips = 216) {
+  doc <- h$doc
+  ns <- h$ns
+  data_tables <- xml2::xml_find_all(
+    doc, "//w:tbl[not(ancestor::w:tbl)][count(w:tblGrid/w:gridCol) > 1]", ns
+  )
+  n <- 0L
+
+  for (tbl in data_tables) {
+    sect <- xml2::xml_find_first(tbl, "following::w:sectPr[1]", ns)
+    pg_sz <- xml2::xml_find_first(sect, "w:pgSz", ns)
+    mar <- xml2::xml_find_first(sect, "w:pgMar", ns)
+    if (inherits(pg_sz, "xml_missing") || inherits(mar, "xml_missing")) next
+    text_w <- as.numeric(xml2::xml_attr(pg_sz, "w")) -
+      as.numeric(xml2::xml_attr(mar, "left")) -
+      as.numeric(xml2::xml_attr(mar, "right"))
+
+    rows <- xml2::xml_find_all(tbl, "w:tr", ns)
+    n_col <- length(xml2::xml_find_all(tbl, "w:tblGrid/w:gridCol", ns))
+    cell_text <- lapply(rows, function(r) {
+      xml2::xml_text(xml2::xml_find_all(r, "w:tc", ns))
+    })
+    cell_text <- cell_text[lengths(cell_text) == n_col]
+    if (!length(cell_text)) next
+    cell_text <- do.call(rbind, cell_text)
+
+    full_chars <- apply(nchar(cell_text), 2, max)
+    word_chars <- apply(cell_text, 2, function(k) {
+      max(nchar(unlist(strsplit(k, "\\s+"))), 1)
+    })
+    widths <- pmax(pmin(full_chars, max_chars), word_chars) * char_twips + pad_twips
+    min_widths <- pmin(word_chars, min_word_chars) * char_twips + pad_twips
+
+    if (sum(widths) > text_w) {
+      if (sum(min_widths) < text_w) {
+        extra <- widths - min_widths
+        widths <- min_widths + extra * (text_w - sum(min_widths)) / sum(extra)
+      } else {
+        widths <- min_widths * text_w / sum(min_widths)
+      }
+    }
+    widths <- round(widths)
+
+    grid_cols <- xml2::xml_find_all(tbl, "w:tblGrid/w:gridCol", ns)
+    xml2::xml_set_attr(grid_cols, "w:w", widths)
+
+    for (r in rows) {
+      cells <- xml2::xml_find_all(r, "w:tc", ns)
+      if (length(cells) != n_col) next
+      for (j in seq_along(cells)) {
+        tc_pr <- xml2::xml_find_first(cells[[j]], "w:tcPr", ns)
+        if (inherits(tc_pr, "xml_missing")) {
+          xml2::xml_add_child(cells[[j]], "w:tcPr", .where = 0)
+          tc_pr <- xml2::xml_find_first(cells[[j]], "w:tcPr", ns)
+        }
+        xml2::xml_remove(xml2::xml_find_all(tc_pr, "w:tcW", ns))
+        xml2::xml_add_child(tc_pr, "w:tcW", "w:w" = widths[j], "w:type" = "dxa",
+                            .where = 0)
+      }
+    }
+
+    tbl_pr <- xml2::xml_find_first(tbl, "w:tblPr", ns)
+    xml2::xml_remove(xml2::xml_find_all(tbl_pr, "w:tblW|w:tblLayout", ns))
+    xml2::xml_add_child(tbl_pr, "w:tblW", "w:w" = sum(widths), "w:type" = "dxa",
+                        .where = 1)
+    n <- n + 1L
+  }
+  n
 }
 
 #' Remove Quarto's float wrappers from a Word document
@@ -118,53 +246,72 @@
 #' @param output Path to write to. Defaults to `input`, editing in place.
 #' @param figures Unwrap figure floats? Defaults to TRUE.
 #' @param tables Unwrap table floats? Defaults to TRUE.
-#' @param figure_prefixes Caption prefixes that mark a figure float, for each document
-#'   language (`crossref: fig-prefix`). Defaults to English and Norwegian.
+#' @param figure_prefixes Optional caption prefixes (`crossref: fig-prefix`) that a figure
+#'   wrapper must also contain, for example `c("Figure", "Figur")`. NULL, the default,
+#'   unwraps every one-cell table that holds a drawing.
 #' @return The output path, invisibly.
 #' @examples
 #' \dontrun{
 #' unwrap_float_tables("docs/manuscript/manuscript.docx")
 #' }
 unwrap_float_tables <- function(input, output = input, figures = TRUE, tables = TRUE,
-                                figure_prefixes = c("Figure", "Figur")) {
-  for (p in c("xml2", "zip")) {
-    if (!requireNamespace(p, quietly = TRUE)) {
-      stop("Package '", p, "' is required. Run ensure_packages(\"", p, "\").", call. = FALSE)
-    }
-  }
-
+                                figure_prefixes = NULL) {
   h <- .docx_open(input)
-  n_tables <- 0L
-  n_figures <- 0L
-
-  if (isTRUE(tables)) {
-    # A cross-referenced table is a body-level table that contains another table.
-    wrappers <- xml2::xml_find_all(h$doc, "//w:body/w:tbl[.//w:tbl]", ns = h$ns)
-    for (w in wrappers) if (isTRUE(.unwrap(w, h$ns))) n_tables <- n_tables + 1L
-  }
-
-  if (isTRUE(figures)) {
-    # A cross-referenced figure is a one-row, one-cell body-level table holding a drawing
-    # and a paragraph whose text starts with the caption prefix.
-    wrappers <- xml2::xml_find_all(
-      h$doc,
-      paste0(
-        "//w:body/w:tbl[count(w:tr) = 1 and count(w:tr[1]/w:tc) = 1 and .//w:drawing",
-        " and .//w:t[", paste0("starts-with(normalize-space(.), '", figure_prefixes, "')",
-                              collapse = " or "), "]]"
-      ),
-      ns = h$ns
-    )
-    for (w in wrappers) if (isTRUE(.unwrap(w, h$ns))) n_figures <- n_figures + 1L
-  }
-
+  n <- .unwrap_floats(h, figures = figures, tables = tables,
+                      figure_prefixes = figure_prefixes)
   .docx_write(h, output)
   message(
-    "Unwrapped ", n_tables, " table float", if (n_tables == 1L) "" else "s",
-    " and ", n_figures, " figure float", if (n_figures == 1L) "" else "s",
+    "Unwrapped ", n[["tables"]], " table float", if (n[["tables"]] == 1L) "" else "s",
+    " and ", n[["figures"]], " figure float", if (n[["figures"]] == 1L) "" else "s",
     " in ", basename(output)
   )
   invisible(output)
+}
+
+#' Set data-table column widths from the cell text
+#'
+#' Each column gets the width of its longest cell, capped at `max_chars` and never narrower
+#' than its longest word. A table wider than the text width of its section (read from the
+#' following `w:sectPr`, so portrait and landscape sections both work) shrinks only the
+#' width above the longest word, down to `min_word_chars` per column so long code strings
+#' can break.
+#'
+#' @inheritParams unwrap_float_tables
+#' @param max_chars Maximum natural column width in characters.
+#' @param min_word_chars Narrowest a column may become, in characters.
+#' @param char_twips Width of one character in twips (about 115 for 9 pt text).
+#' @param pad_twips Cell padding in twips.
+#' @return The output path, invisibly.
+fit_table_columns <- function(input, output = input, max_chars = 30, min_word_chars = 12,
+                              char_twips = 115, pad_twips = 216) {
+  h <- .docx_open(input)
+  n <- .fit_columns(h, max_chars = max_chars, min_word_chars = min_word_chars,
+                    char_twips = char_twips, pad_twips = pad_twips)
+  .docx_write(h, output)
+  message("Fitted the columns of ", n, " table", if (n == 1L) "" else "s", " in ",
+          basename(output))
+  invisible(output)
+}
+
+#' Tidy the figure and table layout of a Quarto Word file
+#'
+#' Unwraps the float tables and, unless `fit_columns = FALSE`, fits the data-table column
+#' widths, in one pass. The file is edited in place.
+#'
+#' @param path Path to the .docx file. The file is overwritten.
+#' @param fit_columns Logical. Set column widths from the cell text?
+#' @inheritParams fit_table_columns
+#' @return The number of layout tables removed, invisibly.
+docx_tidy <- function(path, fit_columns = TRUE, max_chars = 30, min_word_chars = 12,
+                      char_twips = 115, pad_twips = 216) {
+  h <- .docx_open(path)
+  n <- .unwrap_floats(h)
+  if (isTRUE(fit_columns)) {
+    .fit_columns(h, max_chars = max_chars, min_word_chars = min_word_chars,
+                 char_twips = char_twips, pad_twips = pad_twips)
+  }
+  .docx_write(h, path)
+  invisible(sum(n))
 }
 
 #' Unwrap Word hyperlinks
@@ -218,4 +365,12 @@ unnumber_headings <- function(input, output = input, headings = c("Summary", "Re
   .docx_write(h, output)
   message("Unnumbered ", n, " heading", if (n == 1L) "" else "s", " in ", basename(output))
   invisible(output)
+}
+
+# Command line: Rscript docx_postprocess.R <file.docx>   (the file is overwritten)
+if (sys.nframe() == 0L) {
+  args <- commandArgs(trailingOnly = TRUE)
+  if (length(args) != 1) stop("Usage: Rscript docx_postprocess.R <file.docx>")
+  n <- docx_tidy(args[1])
+  message("Removed ", n, " layout tables from ", args[1])
 }

@@ -27,7 +27,7 @@ New projects include `R/package_setup.R`, copied from
 `R/0_setup.R` and preserve the public `ensure_packages(...)` helper for optional packages.
 Installation is off by default. After the user authorizes package installation, the agent may
 pass `install_missing_packages = TRUE` to `package_setup()` for that run. The existing
-`R_AW_INSTALL_MISSING=false` environment variable always denies automatic installation.
+`FISKWISE_INSTALL_MISSING=false` environment variable (or the legacy `R_AW_INSTALL_MISSING=false`) always denies automatic installation.
 
 Missing packages without consent should produce a clear error naming them and explaining how
 to proceed. `renv.lock` or an `renv/` directory always disables helper-driven installation;

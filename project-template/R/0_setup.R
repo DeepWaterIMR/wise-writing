@@ -71,7 +71,7 @@ optional_packages <- c(
 )
 
 # Installation is off unless the user authorizes it for this run. The helper also honors
-# R_AW_INSTALL_MISSING=false as a hard deny and never installs into renv-managed projects.
+# FISKWISE_INSTALL_MISSING=false as a hard deny and never installs into renv-managed projects.
 install_missing_packages <- FALSE
 
 # Compatibility entry point: installation policy remains explicit and shared.

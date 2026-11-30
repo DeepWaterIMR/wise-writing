@@ -22,11 +22,13 @@ project — not copied into each repository. Work through the steps in order.
 > Trigger: the user prompts *"install https://github.com/DeepWaterIMR/wise-writing"*, or
 > asks to write an academic document and the pack is not there.
 
+## Step 1 — Check dependencies
+
 There is no privacy gate: this pack holds instructions and templates, never data. If the
 project also needs IMR Biotic data, install [BAIT](https://github.com/DeepWaterIMR/BAIT),
 which does have one.
 
-## Step 1 — Locate or clone
+## Step 2 — Locate or clone
 
 1. **Look for an existing install before cloning.**
    - Read `~/.wise-writing/config.json` first and use its `academic_writing_path`. For
@@ -39,7 +41,7 @@ which does have one.
    - If you cloned a second copy during this attempt before finding the configured one, remove
      the duplicate once you have checked it has no uncommitted changes.
 2. **If found, reuse it.** Report `git -C "<path>" status --short --branch`, then continue
-   from Step 2.
+   from Step 3.
 3. **If not found, ask where to clone.** Suggest the user's usual code folder, or
    `~/Documents/wise-writing`.
 4. **🔒 Never install at a filesystem root or a system directory.** Refuse `/`, a bare drive
@@ -63,7 +65,7 @@ which does have one.
    If `git` is not installed, run
    [`../academic-toolchain-setup/SKILL.md`](../academic-toolchain-setup/SKILL.md) first.
 
-## Step 2 — Install the skills globally
+## Step 3 — Install the skills globally
 
 Sync this pack's skill folders individually into the user-level skills directories the
 machine's agents use. Claude Code reads `~/.claude/skills/`; Codex and other supported agents
@@ -88,7 +90,7 @@ global slot that BAIT already owns. Symlinking an individual skill folder is sup
 the old skill paths as forwarding pointers. Leave BAIT's `biotic-*` and index-wise's `index-*`
 skills alone. These instructions also work when wise-writing is installed without Fiskwise.
 
-## Step 3 — Record the install
+## Step 4 — Record the install
 
 Write or merge `~/.wise-writing/config.json`. Existing installs in
 `~/.academic-writing/config.json` remain readable during migration; preserve the compatible key:
@@ -104,7 +106,7 @@ Write or merge `~/.wise-writing/config.json`. Existing installs in
 `scaffold.R` reads this file to find the project template, so a project can be scaffolded from
 anywhere on the machine.
 
-## Step 4 — Verify the toolchain
+## Step 5 — Verify the toolchain
 
 ```bash
 git --version
@@ -125,7 +127,9 @@ scaffold_document("<path>/examples/config.yaml", tempfile("aw-check"), types = "
 
 It should report that it stamped the tokens and left no placeholders.
 
-## Step 5 — Report
+## Step 6 — Pack-specific setup
+
+### Report
 
 Tell the user:
 

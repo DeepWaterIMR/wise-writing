@@ -129,6 +129,16 @@ for (f in text_files) {
   }
 }
 
+# --- Shared Word post-processor ------------------------------------------------------------
+# One implementation in two places: the project template is the source, and the
+# quarto-reporting skill ships a byte-identical copy for projects without the template.
+docx_source <- file.path(repo, "project-template", "R", "docx_postprocess.R")
+docx_copy <- file.path(repo, "skills", "quarto-reporting", "scripts", "docx_postprocess.R")
+if (!identical(unname(tools::md5sum(docx_source)), unname(tools::md5sum(docx_copy)))) {
+  note("skills/quarto-reporting/scripts/docx_postprocess.R differs from ",
+       "project-template/R/docx_postprocess.R; copy the template file over it")
+}
+
 # --- Report --------------------------------------------------------------------------------
 if (length(problems)) {
   cat("\nvalidate-skills.R found ", length(problems), " problem",

@@ -85,10 +85,11 @@ Quarto's Word output has layout defects that the reference document cannot fix:
   cross-referenced figure and table, with its caption, inside a borderless one-cell layout
   table, and Word draws its gridlines dashed. A Lua filter cannot remove it, even at
   `post-quarto`, because the writer creates it after the filters run. Post-process
-  `word/document.xml` instead: [`scripts/docx_tidy.R`](../scripts/docx_tidy.R) moves the
+  `word/document.xml` instead: `docx_tidy()` in
+  [`scripts/docx_postprocess.R`](../scripts/docx_postprocess.R) moves the
   content out of each outermost one-cell table that holds an image or a table and deletes
   the layout table. Captions, bookmarks and cross-references are kept.
-- **Column widths.** The same script sets `gridCol` and `tcW` widths from the cell text: the
+- **Column widths.** The same function sets `gridCol` and `tcW` widths from the cell text: the
   longest cell (capped at 30 characters) and never narrower than the longest word. A table
   wider than the text width of its section, read from the following `w:sectPr` so portrait
   and landscape sections both work, shrinks only the width above the longest word, down to

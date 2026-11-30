@@ -53,7 +53,7 @@ packages <- c(
 
 `R/package_setup.R` checks the package vector and attaches available packages. Missing packages
 are an error by default; only pass `install_missing_packages = TRUE` after the user authorizes
-installation. `R_AW_INSTALL_MISSING=false` always blocks helper-driven installs, and projects
+installation. `FISKWISE_INSTALL_MISSING=false` (or the legacy `R_AW_INSTALL_MISSING=false`) always blocks helper-driven installs, and projects
 with `renv.lock` or an `renv/` directory must use `renv::restore()` instead. Add a package by
 adding one line here — never an `install.packages()` call inside a document.
 

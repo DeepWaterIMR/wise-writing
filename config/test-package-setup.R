@@ -40,16 +40,19 @@ stopifnot(length(attempts) == 1L,
           identical(names(attempts[[1]]), c("alpha", "beta")),
           identical(loaded, c("alpha", "beta")))
 
-# The legacy environment variable is a hard deny, even if this call requests installation.
-installed <- character()
-loaded <- character()
-Sys.setenv(R_AW_INSTALL_MISSING = "false")
-err <- try(package_setup(pkgs, install_missing_packages = TRUE, project_root = root,
-                         package_available = available, installer = installer,
-                         attach = attach), silent = TRUE)
-Sys.unsetenv("R_AW_INSTALL_MISSING")
-stopifnot(inherits(err, "try-error"), length(attempts) == 1L,
-          length(loaded) == 0L)
+# Both deny variables are hard denies, even if this call requests installation.
+for (deny_var in c("FISKWISE_INSTALL_MISSING", "R_AW_INSTALL_MISSING")) {
+  attempts_before <- length(attempts)
+  installed <- character()
+  loaded <- character()
+  do.call(Sys.setenv, stats::setNames(list("false"), deny_var))
+  err <- try(package_setup(pkgs, install_missing_packages = TRUE, project_root = root,
+                           package_available = available, installer = installer,
+                           attach = attach), silent = TRUE)
+  Sys.unsetenv(deny_var)
+  stopifnot(inherits(err, "try-error"), length(attempts) == attempts_before,
+            length(loaded) == 0L)
+}
 
 # renv always blocks helper-driven installs, whether represented by a lockfile or directory.
 installed <- character()

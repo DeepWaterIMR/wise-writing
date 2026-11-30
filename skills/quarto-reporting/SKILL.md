@@ -40,7 +40,7 @@ The Word Manuscript fallback uses
 Pandoc's required styles while applying the locally installed Word design.
 [`scripts/make_word_reference.R`](scripts/make_word_reference.R) builds a plain A4 reference
 document when no design is available, and [`scripts/render_word.R`](scripts/render_word.R)
-with [`scripts/docx_tidy.R`](scripts/docx_tidy.R) fixes Quarto's Word layout defects (see
+with [`scripts/docx_postprocess.R`](scripts/docx_postprocess.R) (`docx_tidy()`) fixes Quarto's Word layout defects (see
 "Word layout fixes" in `references/formal-reports.md`).
 
 ## Shared workflow

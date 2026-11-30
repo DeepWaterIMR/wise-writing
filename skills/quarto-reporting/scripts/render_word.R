@@ -12,7 +12,7 @@ docx <- args[2]
 file_arg <- grep("^--file=", commandArgs(), value = TRUE)
 # Rscript writes spaces in the script path as "~+~"
 script_dir <- dirname(normalizePath(gsub("~+~", " ", sub("^--file=", "", file_arg), fixed = TRUE)))
-source(file.path(script_dir, "docx_tidy.R"))
+source(file.path(script_dir, "docx_postprocess.R"))
 
 start <- Sys.time()
 status <- system2("quarto", c("render", shQuote(qmd), "--to", "docx", args[-(1:2)]))
