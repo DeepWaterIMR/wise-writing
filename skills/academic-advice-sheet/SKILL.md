@@ -94,7 +94,8 @@ assessment output.
 Habits that prevent the errors this document type actually suffers:
 
 - **`params:`** carry the assessment year, the advice year, the previous advice, and the most
-  recent agreed TAC. Everything else derives from them.
+  recent agreed TAC. Everything else derives from them. For an ICES stock, ices-wise's
+  `ices-stock-data` retrieves the previous advice, the reference points and the advice history.
 - **Look scenarios up by name, not by row position.** The advice-rule row is not necessarily
   row 1, and will not stay row 1 the first time a scenario is added.
 - **Derive the status sentence in code**, not in prose:
