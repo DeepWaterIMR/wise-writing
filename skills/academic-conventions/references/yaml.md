@@ -146,6 +146,10 @@ knitr::opts_knit$set(root.dir = here::here())
 or use `execute-dir: project` in the YAML. Pick one per project and use it everywhere;
 mixing them makes relative paths unpredictable.
 
+`root.dir` takes effect from the next chunk: in the setup chunk itself, relative paths still
+resolve from the `.qmd` folder. Build paths there with `here::here()` (for example
+`source(here::here("R", "functions.R"))`), or read data in a later chunk.
+
 ## Things that break quietly
 
 - A trailing space after a YAML key, or a tab anywhere in the block.
